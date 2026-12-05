@@ -115,30 +115,12 @@ def test_metrics_functions():
         return False
 
 def test_rq1_config():
-    """Test 5: 验证 RQ1 配置"""
-    print("\n" + "=" * 60)
-    print("Test 5: 验证 RQ1 配置")
-    print("=" * 60)
-    try:
-        from experiments.scripts.runners.run_rq1_security import RQ1_CONFIG
+    """Verify the maintained RQ1 scenario exposes the required settings."""
+    from experiments.scripts.runners.run_rq1_security import RQ1_CONFIG
 
-        # Check if sybil_attack is in attacks
-        assert 'sybil_attack' in RQ1_CONFIG['attacks'], "sybil_attack not in RQ1_CONFIG"
-        print("[PASS] RQ1_CONFIG 包含 sybil_attack")
+    config = RQ1_CONFIG["attacks"]["sybil"]
+    assert {"malicious_ratios", "num_identities", "shared_data_ratio"} <= config.keys()
 
-        # Check sybil_attack configuration
-        sybil_config = RQ1_CONFIG['attacks']['sybil_attack']
-        assert 'malicious_ratios' in sybil_config, "malicious_ratios not in sybil_attack config"
-        assert 'num_identities' in sybil_config, "num_identities not in sybil_attack config"
-        assert 'shared_data_ratio' in sybil_config, "shared_data_ratio not in sybil_attack config"
-        print(f"[PASS] RQ1 Sybil Attack 配置: {sybil_config}")
-
-        return True
-    except Exception as e:
-        print(f"[FAIL] 验证失败: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
 
 def test_rq4_config():
     """Test 6: 验证 RQ4 配置"""
@@ -177,7 +159,13 @@ def main():
     results.append(("Sybil Attack 创建", test_sybil_attack_creation()))
     results.append(("指标函数导入", test_metrics_import()))
     results.append(("指标函数测试", test_metrics_functions()))
-    results.append(("RQ1 配置验证", test_rq1_config()))
+    try:
+        test_rq1_config()
+    except (KeyError, AssertionError) as error:
+        print(error)
+        results.append(("RQ1 配置验证", False))
+    else:
+        results.append(("RQ1 配置验证", True))
     results.append(("RQ4 配置验证", test_rq4_config()))
 
     # Summary

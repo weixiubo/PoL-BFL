@@ -9,34 +9,16 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def test_rq1_sybil_attack_handling():
-    """Test 1: 验证 RQ1 中的 Sybil Attack 处理"""
-    print("=" * 60)
-    print("Test 1: 验证 RQ1 中的 Sybil Attack 处理")
-    print("=" * 60)
-    try:
-        from experiments.scripts.runners.run_rq1_security import RQ1_CONFIG
-        from experiments.attacks.sybil_attacks import SybilAttack
+    """Check the RQ1 scenario settings against the synthetic identity fixture."""
+    from experiments.attacks.sybil_attacks import SybilAttack
+    from experiments.scripts.runners.run_rq1_security import RQ1_CONFIG
 
-        # Check if sybil_attack is properly configured
-        sybil_config = RQ1_CONFIG['attacks']['sybil_attack']
+    config = RQ1_CONFIG["attacks"]["sybil"]
+    fixture = SybilAttack(
+        num_identities=config["num_identities"], shared_data_ratio=config["shared_data_ratio"]
+    )
+    assert len(fixture.create_identities()) == config["num_identities"]
 
-        # Create Sybil Attack instance with RQ1 config
-        sybil = SybilAttack(
-            num_identities=sybil_config['num_identities'],
-            shared_data_ratio=sybil_config['shared_data_ratio']
-        )
-
-        identities = sybil.create_identities()
-        print(f"[PASS] RQ1 Sybil Attack 处理正确")
-        print(f"   配置: {sybil_config}")
-        print(f"   创建的虚假身份: {identities}")
-
-        return True
-    except Exception as e:
-        print(f"[FAIL] 验证失败: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
 
 def test_rq4_sybil_attack_handling():
     """Test 2: 验证 RQ4 中的 Sybil Attack 处理"""
@@ -200,7 +182,13 @@ def main():
     print("=" * 60)
 
     results = []
-    results.append(("RQ1 Sybil Attack 处理", test_rq1_sybil_attack_handling()))
+    try:
+        test_rq1_sybil_attack_handling()
+    except (KeyError, AssertionError) as error:
+        print(error)
+        results.append(("RQ1 Sybil Attack 处理", False))
+    else:
+        results.append(("RQ1 Sybil Attack 处理", True))
     results.append(("RQ4 Sybil Attack 处理", test_rq4_sybil_attack_handling()))
     results.append(("指标函数一致性", test_metrics_consistency()))
     results.append(("Sybil Attack 方法", test_sybil_attack_methods()))

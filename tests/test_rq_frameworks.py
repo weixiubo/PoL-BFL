@@ -4,7 +4,7 @@ Verify that all RQ frameworks can be imported and initialized
 """
 
 import sys
-import os
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 # Add paths
@@ -16,21 +16,18 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-def test_rq1_framework():
-    """Test RQ1 framework"""
-    try:
-        from experiments.scripts.runners.run_rq1_security import SecurityExperiment, RQ1_SIMPLE_CONFIG
-        logger.info("[PASS] RQ1 framework imported successfully")
+def check_rq1_framework(output_dir):
+    from experiments.scripts.runners.run_rq1_security import RQ1_CONFIG, SecurityExperiment
 
-        # Try to initialize
-        exp = SecurityExperiment(RQ1_SIMPLE_CONFIG)
-        logger.info("[PASS] RQ1 SecurityExperiment initialized")
-        return True
-    except Exception as e:
-        logger.error(f"[FAIL] RQ1 framework failed: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+    experiment = SecurityExperiment(RQ1_CONFIG, output_dir=output_dir)
+    assert experiment.config == RQ1_CONFIG
+    assert experiment.output_dir.is_dir()
+
+
+def test_rq1_framework(tmp_path):
+    """Initialize the RQ1 runner with its maintained configuration."""
+    check_rq1_framework(tmp_path)
+
 
 def test_rq2_framework():
     """Test RQ2 framework"""
@@ -80,6 +77,11 @@ def test_rq4_framework():
         traceback.print_exc()
         return False
 
+def _check_rq1_standalone():
+    with TemporaryDirectory(prefix="polbfl-rq1-") as directory:
+        check_rq1_framework(Path(directory))
+
+
 def main():
     """Run all framework tests"""
     logger.info("="*70)
@@ -87,7 +89,7 @@ def main():
     logger.info("="*70)
 
     tests = [
-        ("RQ1 Security Evaluation", test_rq1_framework),
+        ("RQ1 Security Evaluation", _check_rq1_standalone),
         ("RQ2 Ablation Study", test_rq2_framework),
         ("RQ3 Overhead Analysis", test_rq3_framework),
         ("RQ4 Incentive Mechanism", test_rq4_framework),
@@ -96,7 +98,11 @@ def main():
     results = []
     for test_name, test_func in tests:
         logger.info(f"\nTesting: {test_name}")
-        result = test_func()
+        try:
+            result = test_func() is not False
+        except Exception:
+            logger.exception("Framework check failed: %s", test_name)
+            result = False
         results.append((test_name, result))
 
     # Summary
