@@ -66,7 +66,8 @@ The contract `chainEnv/contracts/PoLBFLProtocol.sol` implements:
 Commitment roots and committee decisions are stored on chain. Training traces,
 model tensors, and proof witnesses remain off chain.
 
-The contract test uses Solidity 0.8.20 and an isolated Ganache 7.9.2 instance:
+The contract test uses Solidity 0.8.20 and an in-process Ganache 7.9.2
+provider. It does not require a network-facing RPC service:
 
 ```bash
 pytest -q tests/test_final_contract_protocol.py
@@ -75,3 +76,10 @@ pytest -q tests/test_final_contract_protocol.py
 The test covers registration, round transitions, commitment submission,
 committee selection, receipt settlement, timeout handling, rewards, slashing,
 and gas measurements.
+
+The Node.js lockfile retains the tools used to reproduce the contract and gas
+measurements. Run this toolchain in a disposable local environment with
+project-provided fixtures and test accounts. Do not expose an emulator RPC
+endpoint to the network, import production keys, or process untrusted inputs
+in the reproduction environment. Dependency upgrades for deployment require
+separate security and compatibility validation.
