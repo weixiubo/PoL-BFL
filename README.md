@@ -91,11 +91,20 @@ CIFAR-10, CIFAR-100, and FEMNIST. Preparation procedures are provided in
 
 ## Verification
 
-The automated test suite is executed with:
+For CPU-only development, create a separate Python 3.13 environment from a
+fresh checkout. Install the maintained CPU dependencies rather than the
+CUDA reproduction requirements:
 
 ```bash
-pytest -q
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-cpu.txt
+npm ci
+python -m pytest -q
 ```
+
+The CPU environment does not replace the pinned setup for paper experiments.
+Tests that require a GPU or additional native tooling may be skipped.
 
 ## Experiments
 
