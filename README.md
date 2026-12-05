@@ -46,6 +46,19 @@ docs/                       technical documentation
 tests/                      automated tests
 ```
 
+## Inspect the experiment matrix
+
+From the repository root, use Python 3.13 to print the published experiment
+matrix without installing dependencies or launching training:
+
+```bash
+python3.13 -m experiments.final.run_matrix
+```
+
+This lists the configured runs. It does not reproduce paper results. To run
+an experiment, follow [the reproduction guide](docs/REPRODUCING.md); to inspect
+the recorded results, see [the experiment records](docs/EXPERIMENT_RECORDS.md).
+
 ## Requirements
 
 - Python 3.13
