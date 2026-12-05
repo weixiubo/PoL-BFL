@@ -37,35 +37,39 @@ downloaded and verified parts.
 
 ## Publication scope
 
-The archive contains 5,091 file entries. Published research records retain
-task inputs, parsed actions or outcomes, numerical measurements, failures and
-model-call accounting. Recorded prompt bodies, model replies, reasoning text,
-internal manuscript reviews and machine-control records are excluded.
-Event logs are public metric views rather than conversation-replay checkpoints.
-Source templates and synthetic regression fixtures are part of the software.
+The archive manifest lists 5,085 regular files, 408 directories, and five
+symbolic links. It covers the manuscript and figures, source snapshots and
+history, reference implementations, experiment data and logs, and archived
+proof artifacts. [Experiment records](EXPERIMENT_RECORDS.md) explains which
+studies have completed measurements and which entries are execution plans.
 
-The manifest describes the bytes of this public edition. Original identities
-in provenance fields refer to the recorded source version; those fields do
-not assert that excluded message bodies are distributed. File and source
-revision correspondence is supplied with the retained histories.
+The included dataset files are for FEMNIST and MNIST. Obtain CIFAR-10 and
+CIFAR-100 separately using the [dataset guide](DATASETS.md).
 
 ## Source versions
 
-Restoration creates standalone bare repositories with checked object storage
-and explicit references. Manuscript drafting history and internal working
-material are excluded. Final manuscript files are supplied separately.
+Restoration creates a standalone bare Git repository and checks its object
+storage and references against the catalog. Inspect the complete set of
+archived references in the bare repository, or clone it for a working tree at
+the archived default branch:
 
 ```sh
+git -C ../PoL-BFL-materials/source-history/research.git for-each-ref
 git clone ../PoL-BFL-materials/source-history/research.git historical-source
 ```
 
-Historical source revisions describe their recorded interfaces. Use the main
-branch and its catalog with the current public data edition.
+Historical revisions document their original interfaces. Use the main branch
+for the maintained installation and reproduction instructions.
 
 ## Validation and external resources
 
-The project reproduction commands reconstruct recorded statistics from the
-published data. They do not rerun the original model-experiment matrix or
-replay excluded conversations. Required model, browser, emulator and service
-conditions are documented in the repository's resource and installation guides.
-New experiments use separate output directories and their own configuration.
+Archive verification checks the integrity of the restored files and history.
+It does not rerun training or verify experimental results independently.
+See the [reproduction guide](REPRODUCING.md) for training, proving, and
+aggregation commands and their prerequisites.
+
+Restoration writes `resources.env` with the dataset root and
+`POLBFL_LEGACY_ZK_BUILD` for the archived parameter-update circuit.
+That directory is not the formal production circuit: prepare the production
+build separately and set `POLBFL_ZK_BUILD` as described in the reproduction
+guide.
