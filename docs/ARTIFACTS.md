@@ -18,6 +18,17 @@ python3 scripts/artifacts.py restore --root "$PWD/../PoL-BFL-materials"
 python3 scripts/artifacts.py verify --root "$PWD/../PoL-BFL-materials"
 ```
 
+The six archive parts total 5.79 GiB. A fresh restore retains about 11.81 GiB
+of compressed parts and verified blobs in the cache and writes about 6.21 GiB
+of archived files to the destination. When both are on the same volume,
+allow more than 18 GiB for those files, plus space for Git history and
+filesystem overhead.
+
+The cache defaults to `.artifact-cache` under the restoration root. To use a
+separate volume or reuse an existing cache, pass
+`--cache-dir /path/to/polbfl-cache` to `restore`. The `verify` command checks the
+restored files without downloading the archive.
+
 Downloads require no GitHub account. The verifier checks file paths, sizes,
 SHA-256 identities, permissions, links and declared source-history references.
 Repeated restoration reuses verified files. Modified files, damaged parts or
