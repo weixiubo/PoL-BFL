@@ -17,8 +17,8 @@ import sys
 import time
 from pathlib import Path
 
-# Add parent directory to path
-sys.path.insert(0, str(Path(__file__).parent.parent))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 def test_optimized_prover():
     """Test optimized ZKP prover"""
@@ -157,7 +157,6 @@ def test_performance_comparison():
             print(f"\n  [START] Speedup: {speedup:.2f}x faster.")
         else:
             print(f"\n  [WARNING]  Note: In simulation mode, speedup may not be visible")
-            print(f"     Real circuit will show 1.5-3x speedup")
 
         print("\n[PASS] Test 3 PASSED: Performance comparison completed")
         return True
@@ -206,40 +205,15 @@ def test_contract_files():
 
 
 def test_documentation():
-    """Test that documentation exists"""
-    print("\n" + "="*70)
-    print("Test 5: Documentation")
-    print("="*70)
-
-    try:
-        files_to_check = [
-            ('../../Resources/LOG/ZKP_GAS_OPTIMIZATION_REPORT.md', 'Optimization Report'),
-            ('analysis/build_zkp_optimized.sh', 'Build Script'),
-            ('analysis/benchmark_zkp_gas_optimization.py', 'Benchmark Script'),
-        ]
-
-        all_exist = True
-        for file_path, name in files_to_check:
-            full_path = Path(file_path)
-            if full_path.exists():
-                size = full_path.stat().st_size
-                print(f"  [PASS] {name}: {file_path} ({size} bytes)")
-            else:
-                print(f"  [FAIL] {name}: {file_path} NOT FOUND")
-                all_exist = False
-
-        if all_exist:
-            print("\n[PASS] Test 5 PASSED: All documentation exists")
-            return True
-        else:
-            print("\n[FAIL] Test 5 FAILED: Some documentation missing")
-            return False
-
-    except Exception as e:
-        print(f"\n[FAIL] Test 5 FAILED: {e}")
-        import traceback
-        traceback.print_exc()
-        return False
+    """Ensure the report and its build and benchmark scripts are in the checkout."""
+    for relative in (
+        "ZKP_GAS_OPTIMIZATION_REPORT.md",
+        "analysis/build_zkp_optimized.sh",
+        "analysis/benchmark_zkp_gas_optimization.py",
+    ):
+        path = ROOT / relative
+        assert path.is_file(), f"Required optimization artifact is missing: {relative}"
+        assert path.stat().st_size > 0, f"Required optimization artifact is empty: {relative}"
 
 
 def main():
@@ -247,7 +221,7 @@ def main():
     print("\n" + "="*70)
     print("ZKP and Gas Optimization Test Suite")
     print("="*70)
-    print("Testing optimizations while maintaining 100% security")
+    print("Checking selected interfaces in simulation mode")
     print("="*70)
 
     results = []
@@ -257,7 +231,13 @@ def main():
     results.append(("Merkle Root Computation", test_merkle_root()))
     results.append(("Performance Comparison", test_performance_comparison()))
     results.append(("Contract Files", test_contract_files()))
-    results.append(("Documentation", test_documentation()))
+    try:
+        test_documentation()
+    except AssertionError as error:
+        print(error)
+        results.append(("Documentation", False))
+    else:
+        results.append(("Documentation", True))
 
     # Summary
     print("\n" + "="*70)
