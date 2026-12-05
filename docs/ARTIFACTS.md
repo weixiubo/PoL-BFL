@@ -33,7 +33,10 @@ Downloads require no GitHub account. The verifier checks file paths, sizes,
 SHA-256 identities, permissions, links and declared source-history references.
 Repeated restoration reuses verified files. Modified files, damaged parts or
 unexpected Git references stop restoration. `--offline` uses already
-downloaded and verified parts.
+downloaded and verified parts. If a file copy fails (for example, because the
+volume runs out of space), free space and rerun the same restore command.
+Completed files are retained, and an incomplete copy is not published at its
+final path. Use a Linux filesystem that supports hard links and symbolic links.
 
 ## Publication scope
 

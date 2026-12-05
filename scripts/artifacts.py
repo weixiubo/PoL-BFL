@@ -336,6 +336,19 @@ def verify(root, catalog, rows):
             'files_verified': sum(r['type']=='file' for r in rows), 'passed': True}
 
 
+def restore_file(source, target, mode):
+    # Stage on the destination filesystem and publish without replacing a file.
+    fd, name = tempfile.mkstemp(prefix='.restore-', dir=target.parent)
+    temporary = Path(name)
+    try:
+        with os.fdopen(fd, 'wb') as output, source.open('rb') as input_file:
+            shutil.copyfileobj(input_file, output, 4 * 1024 * 1024)
+        temporary.chmod(mode)
+        os.link(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def restore(root, catalog, rows, source='auto', offline=False, cache_dir=None):
     # Validate all existing managed paths before downloading or creating content.
     existing = {r['path']: inspect_entry(root, r, missing_allowed=True) for r in rows}
@@ -360,14 +373,13 @@ def restore(root, catalog, rows, source='auto', offline=False, cache_dir=None):
         if row['type'] == 'directory':
             target.mkdir(exist_ok=True)
         elif row['type'] == 'file':
-            with target.open('xb') as output, safe(blobs, row['sha256']).open('rb') as input_file:
-                shutil.copyfileobj(input_file, output, 4 * 1024 * 1024)
+            restore_file(safe(blobs, row['sha256']), target, row['mode'])
         else:
             resolved = (target.parent/row['target']).resolve()
             if root != resolved and root not in resolved.parents:
                 raise ArchiveError('Symlink target escapes restore root')
             target.symlink_to(row['target'])
-        if row['type'] != 'symlink':
+        if row['type'] == 'directory':
             target.chmod(row['mode'])
     if catalog.get('history'):
         restore_history(root, catalog['history'])

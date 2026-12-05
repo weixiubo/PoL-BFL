@@ -173,3 +173,28 @@ def test_bare_history_restores_exact_refs_and_protects_changes(tmp_path,monkeypa
     h.git(root/'history/research.git','update-ref','refs/heads/changed',next(iter(refs.values())))
     with pytest.raises(h.ArchiveError,match='references have changed'):h.restore(root,c,rows)
     assert 'refs/heads/changed' in h.git(root/'history/research.git','show-ref')
+
+
+def test_interrupted_restore_can_resume_without_redownloading(tmp_path, monkeypatch):
+    _, catalog, rows, parts = fixture_archive(tmp_path)
+    calls = downloader(monkeypatch, parts)
+    root = h.root_path(tmp_path / 'out', True)
+    target = root / 'materials/config.json'
+    real_copy = h.shutil.copyfileobj
+
+    def fail_during_restore(source, output, length):
+        if Path(source.name).parent == root / '.artifact-cache/blobs':
+            output.write(source.read(3))
+            raise OSError('simulated disk-full error')
+        real_copy(source, output, length)
+
+    with monkeypatch.context() as failure:
+        failure.setattr(h.shutil, 'copyfileobj', fail_during_restore)
+        with pytest.raises(OSError, match='disk-full'):
+            h.restore(root, catalog, rows)
+
+    assert not target.exists()
+    assert not list((root / 'materials').glob('.restore-*'))
+    assert h.restore(root, catalog, rows, offline=True)['passed']
+    assert target.read_bytes() == b'{"seed":1337}\n'
+    assert len(calls) == len(parts)
